@@ -68,7 +68,7 @@ class Revision:
     results: tuple[Result, ...]
     repetitions: int
     evaluator_ref: str
-    omitted: int
+    truncated: bool
 
     def evidence(self) -> dict:
         return asdict(self)
@@ -101,7 +101,7 @@ def revise(task: CompletedTask, propose: Propose, replay: Replay,
 
     from itertools import islice
     proposed = list(islice(propose(task), max_alternatives + 1))
-    omitted = int(len(proposed) > max_alternatives)
+    truncated = len(proposed) > max_alternatives
     alternatives = proposed[:max_alternatives]
     ids = [a.approach for a in alternatives]
     if task.original_approach in ids or len(ids) != len(set(ids)):
@@ -116,7 +116,7 @@ def revise(task: CompletedTask, propose: Propose, replay: Replay,
             raise ValueError("missing or reused replay evidence")
         used_evidence.add(ref)
         observation = evaluate(task, case, ref)
-        if not isinstance(observation, Observation):
+        if not isinstance(observation, Observation) or observation.evidence_ref != ref:
             raise ValueError("invalid evaluator result")
         return observation
 
@@ -150,4 +150,4 @@ def revise(task: CompletedTask, propose: Propose, replay: Replay,
             verdict = "recommended" if improved else "no_material_gain"
             reason = "paired evidence supports alternative" if improved else "no material gain"
         results.append(Result(alternative, verdict, observations, reason))
-    return Revision(task, baseline, tuple(results), repetitions, evaluator_ref, omitted)
+    return Revision(task, baseline, tuple(results), repetitions, evaluator_ref, truncated)

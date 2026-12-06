@@ -43,7 +43,7 @@ def test_no_gain_and_bounded_proposals():
                                "same": lambda c: (1, 5, 5, True)},
             max_alternatives=1)
     assert r.results[0].verdict == "no_material_gain"
-    assert r.omitted == 1
+    assert r.truncated is True
 
 
 def test_incomplete_replay_cannot_be_recommended():
